@@ -63,7 +63,7 @@ canvas{display:block}
 <div id="app">
   <div id="top">
     <img id="qicon" alt="" src="data:,">
-    <div id="qtext"><small>Find the / Bul:</small><div id="qword">-</div><div id="qtr"></div></div>
+    <div id="qtext"><small>Find the:</small><div id="qword">-</div><div id="qtr"></div></div>
     <button class="btn" id="say" aria-label="Say it again">🔊</button>
     <div id="stars">⭐ 0</div>
   </div>
@@ -74,8 +74,8 @@ canvas{display:block}
 <div id="start">
   <canvas id="hero" width="160" height="200"></canvas>
   <h1>⛏️ MINE &amp;<br>LEARN</h1>
-  <p>Tap a column. The miner digs!<br>Learn English words.<br>Tap the flying words, too!<br><small>Bir sütuna dokun, madenci kazsın! İngilizce öğren!</small></p>
-  <button class="btn big" id="play">▶ PLAY<small>OYNA</small></button>
+  <p>Tap a column. The miner digs!<br>Learn English words.<br>Tap the flying words, too!</p>
+  <button class="btn big" id="play">▶ PLAY</button>
 </div>
 
 <script>
@@ -197,7 +197,7 @@ const shuf=a=>a.sort(()=>Math.random()-.5);
 
 let flyers=[];
 function newFlyer(f,fresh){const w=WORDS[Math.random()*WORDS.length|0];Object.assign(f,{w,x:fresh?Math.random()*cv.width:-cell,y:skyH*(.12+Math.random()*.42),vx:18+Math.random()*28,ph:Math.random()*6,fy:-99})}
-function popWord(w){showPop(`<div class="w" style="background:${rc()}">${w.em} ${w.en.toUpperCase()}</div><div class="t"><span>${w.tr}</span></div>`,1100)}
+function popWord(w){showPop(`<div class="w" style="background:${rc()}">${w.em} ${w.en.toUpperCase()}</div>`,1100)}
 function openChest(done){
   const ov=$('chest');let w,opts,prompt,head='',ok,count=0;
   if(Math.random()<.2){
@@ -213,7 +213,7 @@ function openChest(done){
     opts=shuf([w,...same]);ok=opts.indexOf(w);
     prompt=CATS[w.c][0].replace('{w}',w.en);
   }
-  ov.innerHTML=`<div class="card"><div class="ct">🎁 TREASURE CHEST<small>Hazine sandığı</small></div>${head?`<div class="cc">${head}</div>`:''}<div class="cq">${prompt}</div><button class="btn" id="cs">🔊</button><div class="opts">${opts.map((o,i)=>`<button class="opt" data-i="${i}">${o.em}</button>`).join('')}</div><div id="cm"></div><button class="skip" id="sk">Skip / Geç</button></div>`;
+  ov.innerHTML=`<div class="card"><div class="ct">🎁 TREASURE CHEST</div>${head?`<div class="cc">${head}</div>`:''}<div class="cq">${prompt}</div><button class="btn" id="cs">🔊</button><div class="opts">${opts.map((o,i)=>`<button class="opt" data-i="${i}">${o.em}</button>`).join('')}</div><div id="cm"></div><button class="skip" id="sk">Skip</button></div>`;
   ov.style.display='flex';
   let tries=0,over=false;
   const bt=[...ov.querySelectorAll('.opt')],close=()=>{ov.style.display='none';done()};
@@ -224,25 +224,25 @@ function openChest(done){
     if(i===ok){
       over=true;b.classList.add('good');learn(count?'w:numbers:'+NUM[count]:wkey(w));
       stars++;setStars();sWin();
-      $('cm').innerHTML=count?`<b>${count} = ${NUM[count]}</b> 🎉`:`<b>${w.en.toUpperCase()}</b> = ${w.tr} 🎉`;
+      $('cm').innerHTML=count?`<b>${count} = ${NUM[count]}</b> 🎉`:`<b>${w.en.toUpperCase()}</b> 🎉`;
       say(count?`${NUM[count]}! ${NUM[count]} ${pl(w.en)}! Great job!`:`Yes! ${w.en}! Great job!`);
       setTimeout(close,2400);
     }else{
       b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad');tries++;
-      $('cm').textContent=count?'':`${o.en} = ${o.tr}`;
+      $('cm').textContent=count?'':o.en;
       say(count?'Try again!':`No. That is ${o.en}. Try again!`);
       if(tries>=2)bt[ok].classList.add('hint');
     }
   });
-  setTimeout(()=>say(prompt),350);
+  setTimeout(()=>say('Treasure chest! '+prompt),350);
 }
 function openAlbum(){
   const ov=$('album'),items=[];
   Object.keys(T).forEach(k=>items.push({key:'b:'+k,en:T[k][0],tr:T[k][1],img:icon[k]}));
   WORDS.forEach(w=>items.push({key:wkey(w),en:w.en,tr:w.tr,em:w.em}));
   const got=items.filter(i=>learned.has(i.key)).length;
-  ov.innerHTML=`<div class="card"><div class="ct">📖 MY WORDS<small>Kelimelerim: ${got} / ${items.length}</small></div><div class="grid">${items.map((i,n)=>`<div class="wc ${learned.has(i.key)?'got':'no'}" data-n="${n}">${i.img?`<img src="${i.img}" alt="">`:`<span>${i.em}</span>`}<b>${i.en}</b>${i.tr}</div>`).join('')}</div><button class="btn" id="ac">✖ Close / Kapat</button></div>`;
-  ov.style.display='flex';
+  ov.innerHTML=`<div class="card"><div class="ct">📖 MY WORDS<small>${got} / ${items.length}</small></div><div class="grid">${items.map((i,n)=>`<div class="wc ${learned.has(i.key)?'got':'no'}" data-n="${n}">${i.img?`<img src="${i.img}" alt="">`:`<span>${i.em}</span>`}<b>${i.en}</b></div>`).join('')}</div><button class="btn" id="ac">✖ Close</button></div>`;
+  ov.style.display='flex';say('My words! Tap a picture.');
   ov.querySelectorAll('.wc[data-n]').forEach(d=>d.onclick=()=>{const it=items[+d.dataset.n];say(it.en);learn(it.key);d.className='wc got'});
   $('ac').onclick=()=>{ov.style.display='none'};
 }
@@ -268,20 +268,20 @@ function newQuest(first){
   let ps=[...set].filter(k=>k!==lastQuest);if(!ps.length)ps=[...set];
   quest=ps[Math.random()*ps.length|0];lastQuest=quest;wrong=0;locked=false;
   $('qword').innerHTML=[...T[quest][0].toUpperCase()].map((ch,i)=>`<span style="color:${RB[i%RB.length]}">${ch}</span>`).join('');
-  $('qtr').textContent=T[quest][1];
+  
   $('qicon').src=icon[quest];
-  setTimeout(()=>say((first?'Let us dig! ':'')+'Find the '+T[quest][0]),first?1300:350);
+  setTimeout(()=>say((first?'Tap a column and I will dig! ':'')+'Find the '+T[quest][0]),first?1300:350);
 }
 
 function showPop(html,ms=900){const p=$('pop');p.innerHTML=html;p.classList.add('on');clearTimeout(showPop.t);showPop.t=setTimeout(()=>p.classList.remove('on'),ms)}
-function showWord(k){showPop(`<div class="w" style="background:${rc()}">${T[k][0].toUpperCase()}</div><div class="t"><span>${T[k][1]}</span></div>`)}
+function showWord(k){showPop(`<div class="w" style="background:${rc()}">${T[k][0].toUpperCase()}</div>`)}
 
 function renderInv(){
   const box=$('inv'),ks=Object.keys(inv);box.innerHTML='';
   const a=document.createElement('div');a.className='alb';a.innerHTML=`📖<b>${learned.size}</b>`;a.onclick=openAlbum;box.appendChild(a);
   const m=document.createElement('div');m.className='alb';m.style.background='#00c2a8';m.textContent=muted?'🔇':'🔊';
   m.onclick=()=>{muted=!muted;if(muted){try{speechSynthesis.cancel()}catch(e){}}else{tone(660,.12);say('Sound on!')}renderInv()};box.appendChild(m);
-  if(!ks.length){const t=document.createElement('span');t.textContent='Tap a column! / Bir sütuna dokun!';box.appendChild(t)}
+  if(!ks.length){const t=document.createElement('span');t.textContent='Tap a column!';box.appendChild(t)}
   ks.forEach(k=>{const d=document.createElement('div');d.className='it';d.innerHTML=`<img src="${icon[k]}" alt="${T[k][0]}"><b>${inv[k]}</b>`;
     d.onclick=()=>{showWord(k);say(T[k][0]);};box.appendChild(d)});
 }
@@ -300,7 +300,7 @@ function take(r,c){
 }
 function win(k){
   locked=true;stars++;setStars();sWin();confetti();
-  showPop(`<div class="w">⭐ GREAT JOB!</div><div class="t"><span>Aferin!</span></div>`,1500);
+  showPop(`<div class="w">⭐ GREAT JOB!</div>`,1500);
   setTimeout(()=>say(stars%5===0?'Wow! You are a super miner!':T[k][0]+'! Great job!'),150);
   setTimeout(()=>openChest(()=>newQuest(false)),2100);
 }
@@ -321,7 +321,7 @@ function explode(r,c){
       const k=take(yy,xx);if(k===quest)hit=true;}}
   sBoom();renderInv();
   const st=$('stage');st.classList.remove('boom');void st.offsetWidth;st.classList.add('boom');
-  if(hit&&!locked){win(quest)}else{showPop(`<div class="w">💥 BOOM!</div><div class="t"><span>Dinamit</span></div>`);say('TNT! Boom!')}
+  if(hit&&!locked){win(quest)}else{showPop(`<div class="w">💥 BOOM!</div>`);say('TNT! Boom!')}
 }
 
 /* ---------- miner movement: climb up, walk, drop down, swing, dig ---------- */
@@ -410,6 +410,16 @@ $('play').onclick=()=>{
   $('start').style.display='none';
   newWorld();resize();flyers=[{},{},{},{}];flyers.forEach(f=>newFlyer(f,true));renderInv();setStars();newQuest(true);requestAnimationFrame(frame);
 };
+/* spoken hints when nobody touches the screen for a while (for a child who cannot read yet) */
+let lastTap=Date.now(),lastHint=0,hintN=0;
+document.addEventListener('pointerdown',()=>{lastTap=Date.now()},true);
+setInterval(()=>{
+  const n=Date.now();
+  if(!ac||muted||!quest||n-lastTap<10000||n-lastHint<10000)return;
+  if(['chest','album'].some(id=>$(id).style.display==='flex'))return;
+  lastHint=n;
+  say(['Tap a column and I will dig!','Tap the flying words!','Find the '+T[quest][0]+'!'][hintN++%3]);
+},1000);
 newWorld();resize();
 </script>
 </body>
