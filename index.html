@@ -10,18 +10,18 @@
 <meta name="theme-color" content="#3b2a1a">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-html,body{margin:0;height:100%;background:#1b1b26;font-family:"Trebuchet MS",Verdana,sans-serif;overflow:hidden;touch-action:manipulation}
+html,body{margin:0;height:100%;background:#2b1b5a;font-family:"Trebuchet MS",Verdana,sans-serif;overflow:hidden;touch-action:manipulation}
 #app{display:flex;flex-direction:column;height:100%;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-#top{display:flex;align-items:center;gap:10px;padding:8px 10px;background:#3b2a1a;border-bottom:4px solid #1f140a;color:#fff}
+#top{display:flex;align-items:center;gap:10px;padding:8px 10px;background:linear-gradient(90deg,#ff5fa2,#ff9f43,#ffd23f);border-bottom:4px solid #7b2cbf;color:#fff}
 #qicon{width:52px;height:52px;image-rendering:pixelated;border:3px solid #000;background:#000;flex:none}
 #qtext{flex:1;line-height:1.1;min-width:0}
 #qtext small{display:block;font-size:13px;color:#f3d9a8}
 #qword{font-size:28px;font-weight:900;letter-spacing:1px;color:#ffe45e;text-shadow:2px 2px #000}
 #qtr{font-size:13px;color:#bfe9ff}
-.btn{border:3px solid #000;background:#6bbf3a;color:#fff;font-weight:900;font-size:22px;border-radius:6px;padding:8px 12px;box-shadow:inset 0 -5px #3f8a1d,inset 0 4px #8fe05a;font-family:inherit}
+.btn{border:3px solid #000;background:#ff6b9d;color:#fff;font-weight:900;font-size:22px;border-radius:6px;padding:8px 12px;box-shadow:inset 0 -5px #c93a72,inset 0 4px #ff9ec0;font-family:inherit}
 .btn:active{transform:translateY(2px)}
 #stars{font-size:20px;font-weight:900;color:#ffe45e;text-shadow:2px 2px #000;min-width:58px;text-align:right}
-#stage{flex:1;position:relative;min-height:0;display:flex;align-items:center;justify-content:center;background:#2a2433}
+#stage{flex:1;position:relative;min-height:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(#5b2a9a,#1d7fa8)}
 #stage.boom{animation:shake .5s}
 @keyframes shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-8px,5px)}40%{transform:translate(7px,-6px)}60%{transform:translate(-6px,-4px)}80%{transform:translate(5px,6px)}}
 canvas{display:block}
@@ -30,27 +30,29 @@ canvas{display:block}
 #pop .w{display:inline-block;font-size:44px;font-weight:900;color:#fff;background:rgba(0,0,0,.65);border:4px solid #000;padding:6px 18px;text-shadow:3px 3px #000}
 #pop .t{margin-top:6px}
 #pop .t span{background:rgba(0,0,0,.65);color:#bfe9ff;padding:3px 10px;font-size:18px;font-weight:700}
-#inv{display:flex;gap:10px;padding:8px 10px;background:#3b2a1a;border-top:4px solid #1f140a;overflow-x:auto;min-height:68px;align-items:center;color:#f3d9a8;font-size:14px}
+#inv{display:flex;gap:10px;padding:8px 10px;background:linear-gradient(90deg,#7b2cbf,#3a86ff,#00c2a8);border-top:4px solid #3a0ca3;overflow-x:auto;min-height:68px;align-items:center;color:#f3d9a8;font-size:14px}
 .it{flex:none;position:relative;width:46px;height:46px;border:3px solid #000;background:#000}
 .it img{width:100%;height:100%;image-rendering:pixelated;display:block}
 .it b{position:absolute;right:-6px;bottom:-8px;min-width:20px;text-align:center;background:#000;color:#fff;font-size:13px;padding:0 3px;border-radius:3px}
 canvas{display:block}
+#c{filter:saturate(1.3)}
 .ov{position:fixed;inset:0;z-index:4;display:none;align-items:center;justify-content:center;background:rgba(10,8,20,.82);padding:14px}
-.card{width:100%;max-width:420px;max-height:92%;overflow:auto;background:#3b2a1a;border:4px solid #000;box-shadow:inset 0 0 0 4px #6b4a2a;color:#fff;text-align:center;padding:16px}
+.card{width:100%;max-width:420px;max-height:92%;overflow:auto;background:linear-gradient(#5b2a9a,#2b4fa8);border:4px solid #000;box-shadow:inset 0 0 0 4px #ff9f43;color:#fff;text-align:center;padding:16px}
 .ct{font-size:24px;font-weight:900;color:#ffe45e;text-shadow:2px 2px #000}.ct small{display:block;font-size:13px;color:#f3d9a8;text-shadow:none}
 .cq{font-size:24px;font-weight:900;margin:12px 0 8px}.cc{font-size:34px;letter-spacing:2px;margin-top:8px}
 .opts{display:flex;gap:10px;justify-content:center;margin:14px 0}
-.opt{flex:1;font-size:54px;line-height:1;padding:14px 0;background:#d9c9a3;border:4px solid #000;border-radius:6px;box-shadow:inset 0 -6px #a89870;font-family:inherit;font-weight:900;color:#222}
+.opt{flex:1;font-size:54px;line-height:1;padding:14px 0;background:#ffb3c7;border:4px solid #000;border-radius:6px;box-shadow:inset 0 -6px #a89870;font-family:inherit;font-weight:900;color:#222}
 .opt.bad{animation:shake .4s;background:#e88}.opt.hint{outline:5px solid #ffe45e}.opt.good{background:#8f8}
+#opts-x{}.opt:nth-child(2){background:#fff3a3}.opt:nth-child(3){background:#a8f0c6}
 #cm{min-height:24px;font-size:17px;color:#bfe9ff;margin-bottom:8px}
 .skip{background:none;border:0;color:#f3d9a8;font-size:14px;text-decoration:underline;font-family:inherit}
-.alb{flex:none;width:46px;height:46px;border:3px solid #000;background:#6bbf3a;display:flex;align-items:center;justify-content:center;font-size:22px;position:relative;border-radius:4px}
+.alb{flex:none;width:46px;height:46px;border:3px solid #000;background:#ffd23f;display:flex;align-items:center;justify-content:center;font-size:22px;position:relative;border-radius:4px}
 .alb b{position:absolute;right:-6px;bottom:-8px;background:#000;color:#fff;font-size:12px;padding:0 3px;border-radius:3px}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
-.wc{background:#2a1c10;border:3px solid #000;padding:6px 2px;font-size:11px;line-height:1.2;min-height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.wc span{font-size:30px}.wc img{width:30px;height:30px;image-rendering:pixelated}.wc b{display:block;font-size:12px}.wc.no{opacity:.4;font-size:26px}
+.wc{background:#3a2a7a;border:3px solid #000;padding:6px 2px;font-size:11px;line-height:1.2;min-height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.wc span{font-size:30px}.wc img{width:30px;height:30px;image-rendering:pixelated}.wc b{display:block;font-size:12px}.wc.got{background:#ffe9a8;color:#3a2a00;border-color:#ff9f1c}.wc.no{opacity:.7}
 #start{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;color:#fff;padding:20px;background:linear-gradient(#8ec9ff 0 44%,#5f9f35 44% 50%,#866043 50% 64%,#7d7d7d 64%)}
-#start h1{margin:0;font-size:44px;line-height:1;text-shadow:4px 4px #000;color:#ffe45e}
+#start h1{margin:0;font-size:44px;line-height:1;background:linear-gradient(90deg,#ff4d6d,#ffd60a,#2ec27e,#00b4d8,#7b5cff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(3px 3px 0 #000)}
 #start p{margin:0;font-size:20px;font-weight:700;text-shadow:2px 2px #000}
 #start small{font-size:15px;color:#e8f7ff}
 #start .big{font-size:30px;padding:14px 34px}
@@ -72,12 +74,12 @@ canvas{display:block}
 <div id="start">
   <canvas id="hero" width="160" height="200"></canvas>
   <h1>⛏️ MINE &amp;<br>LEARN</h1>
-  <p>Tap a column. The miner digs!<br>Learn English words.<br><small>Bir sütuna dokun, madenci kazsın! İngilizce öğren!</small></p>
+  <p>Tap a column. The miner digs!<br>Learn English words.<br>Tap the flying words, too!<br><small>Bir sütuna dokun, madenci kazsın! İngilizce öğren!</small></p>
   <button class="btn big" id="play">▶ PLAY<small>OYNA</small></button>
 </div>
 
 <script>
-const COLS=7,ROWS=8,SW=.4; /* SW = length of one pickaxe swing (seconds) */
+const COLS=7,ROWS=7,SW=.4; /* SW = length of one pickaxe swing (seconds) */
 const T={grass:['Grass','Çimen'],dirt:['Dirt','Toprak'],stone:['Stone','Taş'],sand:['Sand','Kum'],wood:['Wood','Odun'],water:['Water','Su'],coal:['Coal','Kömür'],iron:['Iron','Demir'],gold:['Gold','Altın'],diamond:['Diamond','Elmas'],tnt:['TNT','Dinamit'],gravel:['Gravel','Çakıl'],snow:['Snow','Kar'],lava:['Lava','Lav'],emerald:['Emerald','Zümrüt'],redstone:['Redstone','Kızıltaş'],brick:['Brick','Tuğla'],pumpkin:['Pumpkin','Balkabağı'],obsidian:['Obsidian','Obsidyen'],glass:['Glass','Cam']};
 const COL={grass:'#5f9f35',dirt:'#866043',stone:'#7d7d7d',sand:'#dbcf8e',wood:'#8c6e42',water:'#3264dc',coal:'#222',iron:'#d8af93',gold:'#fadc3c',diamond:'#50ebe6',tnt:'#c82828',gravel:'#8c8682',snow:'#eef4fa',lava:'#e15f0f',emerald:'#2ee066',redstone:'#e02020',brick:'#a54632',pumpkin:'#e18214',obsidian:'#1e122d',glass:'#bee6ff'};
 const BANDS=[
@@ -87,6 +89,7 @@ const BANDS=[
  {stone:42,coal:8,iron:10,gold:8,diamond:6,tnt:5,water:2,lava:5,emerald:5,redstone:6,obsidian:5,gravel:3}
 ];
 
+const RB=['#ff4d6d','#ff9f1c','#ffd60a','#2ec27e','#00b4d8','#7b5cff','#ff6bd6'],rc=()=>RB[Math.random()*RB.length|0];
 /* ---------- block pictures (drawn in code, no image files) ---------- */
 const spr={};
 function px(g,x,y,col,w=1,h=1){g.fillStyle=col;g.fillRect(x,y,w,h)}
@@ -172,19 +175,32 @@ const CATS={
  clothes:['Where is the {w}?','shirt|Tişört|👕;shoe|Ayakkabı|👟;socks|Çorap|🧦;dress|Elbise|👗;glasses|Gözlük|👓;coat|Mont|🧥'],
  things:['Where is the {w}?','house|Ev|🏠;car|Araba|🚗;bus|Otobüs|🚌;train|Tren|🚆;plane|Uçak|✈️;ship|Gemi|🚢;bike|Bisiklet|🚲;tree|Ağaç|🌳;flower|Çiçek|🌸;sun|Güneş|☀️;moon|Ay|🌙;star|Yıldız|⭐;cloud|Bulut|☁️;fire|Ateş|🔥;book|Kitap|📖;ball|Top|⚽;key|Anahtar|🔑;clock|Saat|⏰;bed|Yatak|🛏️;phone|Telefon|📱;door|Kapı|🚪;heart|Kalp|❤️']
 };
+CATS.animals[1]+=';tiger|Kaplan|🐯;giraffe|Zürafa|🦒;zebra|Zebra|🦓;dolphin|Yunus|🐬;whale|Balina|🐳;shark|Köpekbalığı|🦈;octopus|Ahtapot|🐙;butterfly|Kelebek|🦋;ant|Karınca|🐜;parrot|Papağan|🦜;owl|Baykuş|🦉;penguin|Penguen|🐧;camel|Deve|🐫;fox|Tilki|🦊;wolf|Kurt|🐺;panda|Panda|🐼;koala|Koala|🐨;crab|Yengeç|🦀;snail|Salyangoz|🐌;dinosaur|Dinozor|🦖';
+CATS.food[1]+=';tomato|Domates|🍅;potato|Patates|🥔;corn|Mısır|🌽;cherry|Kiraz|🍒;peach|Şeftali|🍑;pear|Armut|🍐;pineapple|Ananas|🍍;hamburger|Hamburger|🍔;rice|Pilav|🍚;cookie|Kurabiye|🍪;chocolate|Çikolata|🍫;candy|Şeker|🍬;juice|Meyve suyu|🧃;tea|Çay|🍵';
+CATS.things[1]+=';umbrella|Şemsiye|☂️;bell|Zil|🔔;gift|Hediye|🎁;balloon|Balon|🎈;lamp|Lamba|💡;camera|Kamera|📷;drum|Davul|🥁;guitar|Gitar|🎸;robot|Robot|🤖;rocket|Roket|🚀;crown|Taç|👑;castle|Kale|🏰;tent|Çadır|⛺;tractor|Traktör|🚜;helicopter|Helikopter|🚁;ambulance|Ambulans|🚑;fire truck|İtfaiye|🚒;police car|Polis arabası|🚓';
+Object.assign(CATS,{
+ actions:['Which one is {w}?','run|Koşmak|🏃;swim|Yüzmek|🏊;sleep|Uyumak|😴;eat|Yemek yemek|🍽️;drink|İçmek|🥤;sing|Şarkı söylemek|🎤;dance|Dans etmek|💃;write|Yazmak|✍️;laugh|Gülmek|😂;cry|Ağlamak|😭;jump|Zıplamak|🤸;read|Okumak|📚'],
+ feelings:['Which one is {w}?','happy|Mutlu|😀;sad|Üzgün|😢;angry|Kızgın|😠;scared|Korkmuş|😨;tired|Yorgun|🥱;surprised|Şaşkın|😲;sick|Hasta|🤒;cold|Üşümüş|🥶;hot|Sıcak|🥵;love|Aşk|😍'],
+ nature:['Where is the {w}?','rain|Yağmur|🌧️;snow|Kar|❄️;wind|Rüzgar|💨;rainbow|Gökkuşağı|🌈;lightning|Şimşek|⚡;mountain|Dağ|⛰️;sea|Deniz|🌊;island|Ada|🏝️;volcano|Yanardağ|🌋;desert|Çöl|🏜️'],
+ jobs:['Who is the {w}?','doctor|Doktor|👨‍⚕️;teacher|Öğretmen|👩‍🏫;firefighter|İtfaiyeci|🧑‍🚒;police officer|Polis|👮;farmer|Çiftçi|🧑‍🌾;cook|Aşçı|🧑‍🍳;pilot|Pilot|🧑‍✈️;astronaut|Astronot|🧑‍🚀'],
+ school:['Where is the {w}?','pencil|Kalem|✏️;scissors|Makas|✂️;backpack|Çanta|🎒;ruler|Cetvel|📏;paint|Boya|🎨;computer|Bilgisayar|💻;music|Müzik|🎵;paper|Kağıt|📄']
+});
 const WORDS=[];
 for(const c in CATS)CATS[c][1].split(';').forEach(x=>{const [en,tr,em]=x.split('|');WORDS.push({en,tr,em,c})});
 let wins=0,learned=new Set();
 try{learned=new Set(JSON.parse(localStorage.getItem('ml_words')||'[]'))}catch(e){}
 const wkey=w=>'w:'+w.c+':'+w.en;
 function learn(k){if(learned.has(k))return;learned.add(k);try{localStorage.setItem('ml_words',JSON.stringify([...learned]))}catch(e){}renderInv()}
-const pl=w=>w+(/(s|x|ch)$/.test(w)?'es':'s');
+const pl=w=>w==='wolf'?'wolves':/[^aeiou]y$/.test(w)?w.slice(0,-1)+'ies':w+(/(s|x|ch|sh|to)$/.test(w)?'es':'s');
 const shuf=a=>a.sort(()=>Math.random()-.5);
 
+let flyers=[];
+function newFlyer(f,fresh){const w=WORDS[Math.random()*WORDS.length|0];Object.assign(f,{w,x:fresh?Math.random()*cv.width:-cell,y:skyH*(.12+Math.random()*.42),vx:18+Math.random()*28,ph:Math.random()*6,fy:-99})}
+function popWord(w){showPop(`<div class="w" style="background:${rc()}">${w.em} ${w.en.toUpperCase()}</div><div class="t"><span>${w.tr}</span></div>`,1100)}
 function openChest(done){
   const ov=$('chest');let w,opts,prompt,head='',ok,count=0;
   if(Math.random()<.2){
-    const b=WORDS.filter(x=>(x.c==='animals'||x.c==='food')&&!/fish|sheep|cream|grapes|bread|cheese|milk|cake/.test(x.en));
+    const b=WORDS.filter(x=>(x.c==='animals'||x.c==='food')&&!/fish|sheep|cream|grapes|bread|cheese|milk|cake|rice|juice|tea|chocolate|candy|corn|dinosaur|hamburger/.test(x.en));
     w=b[Math.random()*b.length|0];count=1+Math.random()*6|0;
     head=w.em.repeat(count);prompt='How many '+pl(w.en)+'?';
     const ns=[count];while(ns.length<3){const n=1+Math.random()*6|0;if(!ns.includes(n))ns.push(n)}
@@ -224,9 +240,9 @@ function openAlbum(){
   Object.keys(T).forEach(k=>items.push({key:'b:'+k,en:T[k][0],tr:T[k][1],img:icon[k]}));
   WORDS.forEach(w=>items.push({key:wkey(w),en:w.en,tr:w.tr,em:w.em}));
   const got=items.filter(i=>learned.has(i.key)).length;
-  ov.innerHTML=`<div class="card"><div class="ct">📖 MY WORDS<small>Kelimelerim: ${got} / ${items.length}</small></div><div class="grid">${items.map((i,n)=>learned.has(i.key)?`<div class="wc" data-n="${n}">${i.img?`<img src="${i.img}" alt="">`:`<span>${i.em}</span>`}<b>${i.en}</b>${i.tr}</div>`:`<div class="wc no">?</div>`).join('')}</div><button class="btn" id="ac">✖ Close / Kapat</button></div>`;
+  ov.innerHTML=`<div class="card"><div class="ct">📖 MY WORDS<small>Kelimelerim: ${got} / ${items.length}</small></div><div class="grid">${items.map((i,n)=>`<div class="wc ${learned.has(i.key)?'got':'no'}" data-n="${n}">${i.img?`<img src="${i.img}" alt="">`:`<span>${i.em}</span>`}<b>${i.en}</b>${i.tr}</div>`).join('')}</div><button class="btn" id="ac">✖ Close / Kapat</button></div>`;
   ov.style.display='flex';
-  ov.querySelectorAll('.wc[data-n]').forEach(d=>d.onclick=()=>say(items[+d.dataset.n].en));
+  ov.querySelectorAll('.wc[data-n]').forEach(d=>d.onclick=()=>{const it=items[+d.dataset.n];say(it.en);learn(it.key);d.className='wc got'});
   $('ac').onclick=()=>{ov.style.display='none'};
 }
 
@@ -239,7 +255,7 @@ let cell=40,skyH=72,u=2,parts=[],tgt=null;
 const ch={x:3,y:0,dir:1,walk:0,swing:-1,hit:false,moving:false};
 
 function pick(w){let t=Object.values(w).reduce((a,b)=>a+b,0)*Math.random(),k;for(k in w){t-=w[k];if(t<=0)return k}return k}
-function newWorld(){grid=Array.from({length:ROWS},(_,r)=>Array.from({length:COLS},()=>pick(BANDS[r===0?0:r<3?1:r<6?2:3])))}
+function newWorld(){grid=Array.from({length:ROWS},(_,r)=>Array.from({length:COLS},()=>pick(BANDS[r===0?0:r<3?1:r<5?2:3])))}
 const left=()=>grid.flat().filter(Boolean).length;
 const topRow=c=>{for(let r=0;r<ROWS;r++)if(grid[r][c])return r;return -1};
 const floorY=c=>{const r=topRow(c);return r<0?ROWS:r};
@@ -250,14 +266,14 @@ function newQuest(first){
   for(let c=0;c<COLS;c++){let d=0;for(let r=0;r<ROWS&&d<3;r++)if(grid[r][c]){set.add(grid[r][c]);d++}}
   let ps=[...set].filter(k=>k!==lastQuest);if(!ps.length)ps=[...set];
   quest=ps[Math.random()*ps.length|0];lastQuest=quest;wrong=0;locked=false;
-  $('qword').textContent=T[quest][0].toUpperCase();
+  $('qword').innerHTML=[...T[quest][0].toUpperCase()].map((ch,i)=>`<span style="color:${RB[i%RB.length]}">${ch}</span>`).join('');
   $('qtr').textContent=T[quest][1];
   $('qicon').src=icon[quest];
   setTimeout(()=>say((first?'Hello! Let us dig! ':'')+'Find the '+T[quest][0]),350);
 }
 
 function showPop(html,ms=900){const p=$('pop');p.innerHTML=html;p.classList.add('on');clearTimeout(showPop.t);showPop.t=setTimeout(()=>p.classList.remove('on'),ms)}
-function showWord(k){showPop(`<div class="w">${T[k][0].toUpperCase()}</div><div class="t"><span>${T[k][1]}</span></div>`)}
+function showWord(k){showPop(`<div class="w" style="background:${rc()}">${T[k][0].toUpperCase()}</div><div class="t"><span>${T[k][1]}</span></div>`)}
 
 function renderInv(){
   const box=$('inv'),ks=Object.keys(inv);box.innerHTML='';
@@ -269,7 +285,7 @@ function renderInv(){
 function setStars(){$('stars').textContent='⭐ '+stars;try{localStorage.setItem('ml_stars',stars)}catch(e){}}
 
 function burst(r,c,k){
-  for(let i=0;i<9;i++)parts.push({x:(c+.5)*cell,y:skyH+(r+.5)*cell,vx:(Math.random()-.5)*5,vy:-Math.random()*5-1,l:1,s:cell/6,c:COL[k],g:.35});
+  for(let i=0;i<9;i++)parts.push({x:(c+.5)*cell,y:skyH+(r+.5)*cell,vx:(Math.random()-.5)*5,vy:-Math.random()*5-1,l:1,s:cell/6,c:i%3?COL[k]:rc(),g:.35});
 }
 function confetti(){
   const cols=['#ffe45e','#ff5e8a','#5ee0ff','#7dff6b','#fff'];
@@ -283,7 +299,7 @@ function win(k){
   locked=true;stars++;setStars();sWin();confetti();
   showPop(`<div class="w">⭐ GREAT JOB!</div><div class="t"><span>Aferin!</span></div>`,1500);
   setTimeout(()=>say(stars%5===0?'Wow! You are a super miner!':T[k][0]+'! Great job!'),150);
-  wins++;setTimeout(()=>wins%2===0?openChest(()=>newQuest(false)):newQuest(false),2100);
+  setTimeout(()=>openChest(()=>newQuest(false)),2100);
 }
 function mine(r,c){
   const k=grid[r]&&grid[r][c];if(!k||!ac)return;
@@ -347,10 +363,17 @@ function frame(t){
   update(dt);
   const sg=ctx.createLinearGradient(0,0,0,skyH);sg.addColorStop(0,'#6bb6ff');sg.addColorStop(1,'#cfeaff');
   ctx.fillStyle=sg;ctx.fillRect(0,0,cv.width,skyH);
+  ctx.globalAlpha=.6;const rw=cell*.12;['#ff4d6d','#ff9f1c','#ffd60a','#2ec27e','#00b4d8','#7b5cff'].forEach((c,i)=>{ctx.strokeStyle=c;ctx.lineWidth=rw;ctx.beginPath();ctx.arc(cv.width*.3,skyH+cell*.3,cell*1.5+i*rw,Math.PI,0);ctx.stroke()});ctx.globalAlpha=1;
   ctx.fillStyle='#ffe45e';ctx.fillRect(cv.width-cell*1.2,cell*.25,cell*.6,cell*.6);
   ctx.fillStyle='rgba(255,255,255,.9)';
   for(let i=0;i<2;i++){const x=((t/60*(.6+i*.4)+i*220)%(cv.width+160))-120,y=cell*(.3+i*.55);ctx.fillRect(x,y,cell*1.1,cell*.22);ctx.fillRect(x+cell*.25,y-cell*.12,cell*.6,cell*.14)}
-  ctx.fillStyle='#2a2433';ctx.fillRect(0,skyH,cv.width,cv.height-skyH);
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  for(const f of flyers){f.x+=f.vx*dt;if(f.x>cv.width+cell)newFlyer(f);f.fy=f.y+Math.sin(t/400+f.ph)*cell*.12;
+    ctx.font=`${cell*.65}px serif`;ctx.fillText(f.w.em,f.x,f.fy);
+    ctx.font=`900 ${cell*.24}px Verdana,sans-serif`;ctx.lineWidth=4;ctx.strokeStyle='#000';ctx.strokeText(f.w.en,f.x,f.fy+cell*.45);ctx.fillStyle='#fff';ctx.fillText(f.w.en,f.x,f.fy+cell*.45)}
+  const cg=ctx.createLinearGradient(0,skyH,0,cv.height);cg.addColorStop(0,'#5b2a9a');cg.addColorStop(.55,'#2b4fa8');cg.addColorStop(1,'#0f8a8a');
+  ctx.fillStyle=cg;ctx.fillRect(0,skyH,cv.width,cv.height-skyH);
+  for(let i=0;i<26;i++){ctx.fillStyle=`rgba(255,255,255,${.25+.7*Math.abs(Math.sin(t/500+i))})`;ctx.fillRect((i*97)%cv.width,skyH+(i*53)%(cv.height-skyH),3,3)}
   const pulse=(Math.sin(t/160)+1)/2;
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
     const k=grid[r][c];if(!k)continue;
@@ -366,6 +389,8 @@ function frame(t){
 cv.addEventListener('pointerdown',e=>{
   e.preventDefault();if(!ac)return;
   const b=cv.getBoundingClientRect(),c=Math.min(COLS-1,Math.max(0,Math.floor((e.clientX-b.left)/cell)));
+  const fx=e.clientX-b.left,fy=e.clientY-b.top;
+  if(fy<skyH){const f=flyers.find(f=>Math.hypot(fx-f.x,fy-f.fy)<cell*.6);if(f){learn(wkey(f.w));say(f.w.en);popWord(f.w);newFlyer(f);return}}
   if(topRow(c)<0)return;
   if(tgt&&tgt.c===c)tgt.n=Math.min(5,tgt.n+1);
   else{tgt={c,n:1};ch.swing=-1}
@@ -377,7 +402,7 @@ window.addEventListener('resize',resize);
 $('play').onclick=()=>{
   try{ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
   $('start').style.display='none';
-  newWorld();resize();renderInv();setStars();newQuest(true);requestAnimationFrame(frame);
+  newWorld();resize();flyers=[{},{},{},{}];flyers.forEach(f=>newFlyer(f,true));renderInv();setStars();newQuest(true);requestAnimationFrame(frame);
 };
 newWorld();resize();
 </script>
