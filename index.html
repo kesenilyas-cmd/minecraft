@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mine &amp; Learn</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mine &amp; Learn">
+<meta name="theme-color" content="#3b2a1a">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;background:#1b1b26;font-family:"Trebuchet MS",Verdana,sans-serif;overflow:hidden;touch-action:manipulation}
+#app{display:flex;flex-direction:column;height:100%;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#top{display:flex;align-items:center;gap:10px;padding:8px 10px;background:#3b2a1a;border-bottom:4px solid #1f140a;color:#fff}
+#qicon{width:52px;height:52px;image-rendering:pixelated;border:3px solid #000;background:#000;flex:none}
+#qtext{flex:1;line-height:1.1;min-width:0}
+#qtext small{display:block;font-size:13px;color:#f3d9a8}
+#qword{font-size:28px;font-weight:900;letter-spacing:1px;color:#ffe45e;text-shadow:2px 2px #000}
+#qtr{font-size:13px;color:#bfe9ff}
+.btn{border:3px solid #000;background:#6bbf3a;color:#fff;font-weight:900;font-size:22px;border-radius:6px;padding:8px 12px;box-shadow:inset 0 -5px #3f8a1d,inset 0 4px #8fe05a;font-family:inherit}
+.btn:active{transform:translateY(2px)}
+#stars{font-size:20px;font-weight:900;color:#ffe45e;text-shadow:2px 2px #000;min-width:58px;text-align:right}
+#stage{flex:1;position:relative;min-height:0;display:flex;align-items:center;justify-content:center;background:#2a2433}
+#stage.boom{animation:shake .5s}
+@keyframes shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-8px,5px)}40%{transform:translate(7px,-6px)}60%{transform:translate(-6px,-4px)}80%{transform:translate(5px,6px)}}
+canvas{display:block}
+#pop{position:absolute;left:0;right:0;top:38%;text-align:center;pointer-events:none;opacity:0;transform:scale(.8);transition:opacity .15s,transform .15s}
+#pop.on{opacity:1;transform:scale(1)}
+#pop .w{display:inline-block;font-size:44px;font-weight:900;color:#fff;background:rgba(0,0,0,.65);border:4px solid #000;padding:6px 18px;text-shadow:3px 3px #000}
+#pop .t{margin-top:6px}
+#pop .t span{background:rgba(0,0,0,.65);color:#bfe9ff;padding:3px 10px;font-size:18px;font-weight:700}
+#inv{display:flex;gap:10px;padding:8px 10px;background:#3b2a1a;border-top:4px solid #1f140a;overflow-x:auto;min-height:68px;align-items:center;color:#f3d9a8;font-size:14px}
+.it{flex:none;position:relative;width:46px;height:46px;border:3px solid #000;background:#000}
+.it img{width:100%;height:100%;image-rendering:pixelated;display:block}
+.it b{position:absolute;right:-6px;bottom:-8px;min-width:20px;text-align:center;background:#000;color:#fff;font-size:13px;padding:0 3px;border-radius:3px}
+#start{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;color:#fff;padding:20px;background:linear-gradient(#8ec9ff 0 44%,#5f9f35 44% 50%,#866043 50% 64%,#7d7d7d 64%)}
+#start h1{margin:0;font-size:44px;line-height:1;text-shadow:4px 4px #000;color:#ffe45e}
+#start p{margin:0;font-size:20px;font-weight:700;text-shadow:2px 2px #000}
+#start small{font-size:15px;color:#e8f7ff}
+#start .big{font-size:30px;padding:14px 34px}
+#start .big small{display:block;font-size:14px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <img id="qicon" alt="" src="data:,">
+    <div id="qtext"><small>Find the / Bul:</small><div id="qword">-</div><div id="qtr"></div></div>
+    <button class="btn" id="say" aria-label="Say it again">🔊</button>
+    <div id="stars">⭐ 0</div>
+  </div>
+  <div id="stage"><canvas id="c"></canvas><div id="pop"></div></div>
+  <div id="inv"></div>
+</div>
+<div id="start">
+  <canvas id="hero" width="120" height="150"></canvas>
+  <h1>⛏️ MINE &amp;<br>LEARN</h1>
+  <p>Tap a column. The miner digs!<br>Learn English words.<br><small>Bir sütuna dokun, madenci kazsın! İngilizce öğren!</small></p>
+  <button class="btn big" id="play">▶ PLAY<small>OYNA</small></button>
+</div>
+
+<script>
+const COLS=7,ROWS=8,SW=.4; /* SW = length of one pickaxe swing (seconds) */
+const T={grass:['Grass','Çimen'],dirt:['Dirt','Toprak'],stone:['Stone','Taş'],sand:['Sand','Kum'],wood:['Wood','Odun'],water:['Water','Su'],coal:['Coal','Kömür'],iron:['Iron','Demir'],gold:['Gold','Altın'],diamond:['Diamond','Elmas'],tnt:['TNT','Dinamit']};
+const COL={grass:'#5f9f35',dirt:'#866043',stone:'#7d7d7d',sand:'#dbcf8e',wood:'#8c6e42',water:'#3264dc',coal:'#222',iron:'#d8af93',gold:'#fadc3c',diamond:'#50ebe6',tnt:'#c82828'};
+const BANDS=[
+ {grass:78,wood:10,sand:12},
+ {dirt:62,sand:10,water:6,stone:16,coal:6},
+ {stone:64,dirt:8,coal:12,iron:8,water:4,sand:4},
+ {stone:55,coal:10,iron:12,gold:9,diamond:6,tnt:5,water:3}
+];
+
+/* ---------- block pictures (drawn in code, no image files) ---------- */
+const spr={};
+function px(g,x,y,col,w=1,h=1){g.fillStyle=col;g.fillRect(x,y,w,h)}
+function noisy(g,b,v,r){for(let y=0;y<16;y++)for(let x=0;x<16;x++){const d=(r()-.5)*2*v;g.fillStyle=`rgb(${b[0]+d|0},${b[1]+d|0},${b[2]+d|0})`;g.fillRect(x,y,1,1)}}
+function make(k){
+  const cv=document.createElement('canvas');cv.width=cv.height=16;const g=cv.getContext('2d');
+  let s=[...k].reduce((a,ch)=>(a*31+ch.charCodeAt(0))%2147483646,7)+1;
+  const r=()=>(s=s*16807%2147483647)/2147483647;
+  const stoneB=[125,125,125],dirtB=[134,96,67];
+  if(k==='dirt')noisy(g,dirtB,22,r);
+  else if(k==='grass'){noisy(g,dirtB,22,r);for(let x=0;x<16;x++){const h=3+(r()*3|0);for(let y=0;y<h;y++){const d=(r()-.5)*30;g.fillStyle=`rgb(${95+d|0},${160+d|0},${53+d|0})`;g.fillRect(x,y,1,1)}}}
+  else if(k==='stone')noisy(g,stoneB,28,r);
+  else if(k==='sand')noisy(g,[219,207,142],14,r);
+  else if(k==='water'){noisy(g,[50,100,220],14,r);for(let i=0;i<5;i++)px(g,r()*12|0,r()*16|0,'rgba(255,255,255,.35)',3,1)}
+  else if(k==='wood'){noisy(g,[140,108,64],14,r);for(let x=0;x<16;x+=4)px(g,x,0,'rgba(60,40,15,.55)',1,16);for(let i=0;i<4;i++)px(g,r()*14|0,r()*14|0,'rgba(60,40,15,.5)',1,2)}
+  else if(k==='tnt'){noisy(g,[200,40,40],12,r);px(g,0,6,'#eee',16,5);
+    px(g,2,7,'#222',3,1);px(g,3,8,'#222',1,2);
+    px(g,6,7,'#222',1,3);px(g,8,7,'#222',1,3);px(g,7,8,'#222');
+    px(g,10,7,'#222',3,1);px(g,11,8,'#222',1,2)}
+  else{noisy(g,stoneB,28,r);const o=COL[k],n=k==='diamond'?7:6;
+    for(let i=0;i<n;i++){const x=1+r()*12|0,y=1+r()*12|0;px(g,x,y,o,2,2);if(r()>.5)px(g,x+2,y+1,o)}}
+  g.strokeStyle='rgba(0,0,0,.28)';g.lineWidth=1;g.strokeRect(.5,.5,15,15);
+  return cv;
+}
+for(const k in T)spr[k]=make(k);
+const icon={};for(const k in T)icon[k]=spr[k].toDataURL();
+
+/* ---------- the miner (blocky pixel hero, drawn in code) ---------- */
+/* feet at (cx,fy); u = size of one "pixel"; hero is 32u tall */
+function drawChar(g,cx,fy,u,o={}){
+  const dir=o.dir||1,s=Math.sin(o.walk||0)*.7;
+  g.save();g.translate(cx,fy);g.scale(dir*u,u);
+  const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+  const limb=(x,y,a,f)=>{g.save();g.translate(x,y);g.rotate(a);f();g.restore()};
+  limb(-6,-24,-s*.8,()=>{R(-2,0,4,4,'#00a9a9');R(-2,4,4,8,'#c58c5e')});               /* back arm */
+  limb(-2,-12,s,()=>{R(-2,0,4,10,'#3a3f9e');R(-2,10,4,2,'#6b6b6b')});                /* legs */
+  limb(2,-12,-s,()=>{R(-2,0,4,10,'#2e3280');R(-2,10,4,2,'#5a5a5a')});
+  R(-4,-24,8,12,'#00a9a9');R(-4,-24,8,1,'#008a8a');R(-4,-13,8,1,'#008a8a');          /* body */
+  R(-4,-32,8,8,'#c58c5e');R(-4,-32,8,2,'#4a2f1a');R(-4,-30,1,2,'#4a2f1a');R(3,-30,1,2,'#4a2f1a'); /* head + hair */
+  R(-3,-28,1,1,'#fff');R(-2,-28,1,1,'#3b3bd6');R(1,-28,1,1,'#3b3bd6');R(2,-28,1,1,'#fff');       /* eyes */
+  R(-1,-26,2,1,'#a86f45');R(-2,-25,4,1,'#6b4128');                                   /* nose + mouth */
+  const arm=o.arm!=null?o.arm:-.35+s*.5;
+  limb(6,-24,arm,()=>{                                                              /* front arm + pickaxe */
+    R(-2,0,4,4,'#00a9a9');R(-2,4,4,8,'#c58c5e');
+    R(-.5,10,1,11,'#7a5a2e');R(-5,18,10,2.5,'#d0d0d0');R(-5,18,2,3,'#8f8f8f');R(3,18,2,3,'#8f8f8f');
+  });
+  g.restore();
+}
+(function(){const h=document.getElementById('hero');drawChar(h.getContext('2d'),60,142,3.8,{arm:-.35})})();
+
+/* ---------- sound & speech ---------- */
+let ac=null,voice=null;
+function pv(){const v=speechSynthesis.getVoices();voice=v.find(x=>/^en[-_]US/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}
+if('speechSynthesis' in window){pv();speechSynthesis.onvoiceschanged=pv}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';if(voice)u.voice=voice;u.rate=.75;u.pitch=1.1;speechSynthesis.speak(u)}catch(e){}}
+function tone(f,d,type='square',v=.12,slide,delay=0){
+  if(!ac)return;const t0=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t0);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t0+d);
+  g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.001,t0+d);
+  o.connect(g);g.connect(ac.destination);o.start(t0);o.stop(t0+d)}
+const sMine=()=>tone(170+Math.random()*80,.09,'square',.12,90);
+const sWin=()=>[523,659,784,1046].forEach((f,i)=>tone(f,.18,'square',.1,0,i*.1));
+const sBoom=()=>tone(140,.7,'sawtooth',.3,30);
+
+/* ---------- game state ---------- */
+let grid=[],quest=null,lastQuest=null,wrong=0,locked=false,stars=0,inv={};
+try{stars=+localStorage.getItem('ml_stars')||0}catch(e){}
+const $=id=>document.getElementById(id);
+const cv=$('c'),ctx=cv.getContext('2d');
+let cell=40,skyH=72,u=2,parts=[],tgt=null;
+const ch={x:3,y:0,dir:1,walk:0,swing:-1,hit:false,moving:false};
+
+function pick(w){let t=Object.values(w).reduce((a,b)=>a+b,0)*Math.random(),k;for(k in w){t-=w[k];if(t<=0)return k}return k}
+function newWorld(){grid=Array.from({length:ROWS},(_,r)=>Array.from({length:COLS},()=>pick(BANDS[r===0?0:r<3?1:r<6?2:3])))}
+const left=()=>grid.flat().filter(Boolean).length;
+const topRow=c=>{for(let r=0;r<ROWS;r++)if(grid[r][c])return r;return -1};
+const floorY=c=>{const r=topRow(c);return r<0?ROWS:r};
+
+function newQuest(first){
+  if(left()<10){newWorld();ch.y=0;tgt=null;ch.swing=-1;say('A new world!')}
+  const set=new Set();
+  for(let c=0;c<COLS;c++){let d=0;for(let r=0;r<ROWS&&d<3;r++)if(grid[r][c]){set.add(grid[r][c]);d++}}
+  let ps=[...set].filter(k=>k!==lastQuest);if(!ps.length)ps=[...set];
+  quest=ps[Math.random()*ps.length|0];lastQuest=quest;wrong=0;locked=false;
+  $('qword').textContent=T[quest][0].toUpperCase();
+  $('qtr').textContent=T[quest][1];
+  $('qicon').src=icon[quest];
+  setTimeout(()=>say((first?'Hello! Let us dig! ':'')+'Find the '+T[quest][0]),350);
+}
+
+function showPop(html,ms=900){const p=$('pop');p.innerHTML=html;p.classList.add('on');clearTimeout(showPop.t);showPop.t=setTimeout(()=>p.classList.remove('on'),ms)}
+function showWord(k){showPop(`<div class="w">${T[k][0].toUpperCase()}</div><div class="t"><span>${T[k][1]}</span></div>`)}
+
+function renderInv(){
+  const ks=Object.keys(inv);
+  $('inv').innerHTML=ks.length?'':'Your bag is empty. Tap a column! / Çantan boş. Bir sütuna dokun!';
+  ks.forEach(k=>{const d=document.createElement('div');d.className='it';d.innerHTML=`<img src="${icon[k]}" alt="${T[k][0]}"><b>${inv[k]}</b>`;
+    d.onclick=()=>{showWord(k);say(T[k][0]);};$('inv').appendChild(d)});
+}
+function setStars(){$('stars').textContent='⭐ '+stars;try{localStorage.setItem('ml_stars',stars)}catch(e){}}
+
+function burst(r,c,k){
+  for(let i=0;i<9;i++)parts.push({x:(c+.5)*cell,y:skyH+(r+.5)*cell,vx:(Math.random()-.5)*5,vy:-Math.random()*5-1,l:1,s:cell/6,c:COL[k],g:.35});
+}
+function confetti(){
+  const cols=['#ffe45e','#ff5e8a','#5ee0ff','#7dff6b','#fff'];
+  for(let i=0;i<50;i++)parts.push({x:Math.random()*cv.width,y:-10,vx:(Math.random()-.5)*3,vy:Math.random()*3+1,l:2,s:cell/7,c:cols[i%5],g:.08});
+}
+function take(r,c){
+  const k=grid[r][c];if(!k)return null;
+  grid[r][c]=null;burst(r,c,k);inv[k]=(inv[k]||0)+1;return k;
+}
+function win(k){
+  locked=true;stars++;setStars();sWin();confetti();
+  showPop(`<div class="w">⭐ GREAT JOB!</div><div class="t"><span>Aferin!</span></div>`,1500);
+  setTimeout(()=>say(stars%5===0?'Wow! You are a super miner!':T[k][0]+'! Great job!'),150);
+  setTimeout(()=>newQuest(false),2100);
+}
+function mine(r,c){
+  const k=grid[r]&&grid[r][c];if(!k||!ac)return;
+  if(k==='tnt'){explode(r,c);return}
+  take(r,c);sMine();renderInv();
+  if(k===quest&&!locked){win(k);return}
+  showWord(k);say(T[k][0]);
+  if(!locked)wrong++;
+}
+function explode(r,c){
+  const q=[[r,c]],seen=new Set();let hit=false;
+  while(q.length){const [y,x]=q.shift();if(seen.has(y+','+x))continue;seen.add(y+','+x);
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const yy=y+dy,xx=x+dx;
+      if(yy<0||xx<0||yy>=ROWS||xx>=COLS||!grid[yy][xx])continue;
+      if(grid[yy][xx]==='tnt'&&!seen.has(yy+','+xx))q.push([yy,xx]);
+      const k=take(yy,xx);if(k===quest)hit=true;}}
+  sBoom();renderInv();
+  const st=$('stage');st.classList.remove('boom');void st.offsetWidth;st.classList.add('boom');
+  if(hit&&!locked){win(quest)}else{showPop(`<div class="w">💥 BOOM!</div><div class="t"><span>Dinamit</span></div>`);say('TNT! Boom!')}
+}
+
+/* ---------- miner movement: climb up, walk, drop down, swing, dig ---------- */
+function update(dt){
+  ch.moving=false;
+  if(ch.swing>=0){
+    ch.swing+=dt;
+    if(!ch.hit&&ch.swing>=SW/2){ch.hit=true;if(tgt){const rr=topRow(tgt.c);if(rr>=0)mine(rr,tgt.c);else tgt=null}}
+    if(ch.swing>=SW){ch.swing=-1;if(tgt&&--tgt.n<=0)tgt=null}
+    return;
+  }
+  const UP=16,FALL=14,WALK=7;
+  if(tgt){
+    if(Math.abs(ch.x-tgt.c)>.02){
+      if(ch.y>.02){ch.y=Math.max(0,ch.y-UP*dt);ch.moving=true}
+      else{const d=tgt.c-ch.x;ch.x+=Math.sign(d)*Math.min(Math.abs(d),WALK*dt);ch.dir=d<0?-1:1;ch.moving=true}
+    }else{
+      ch.x=tgt.c;
+      if(topRow(tgt.c)<0){tgt=null;return}
+      const sy=floorY(tgt.c);
+      if(ch.y<sy-.02){ch.y=Math.min(sy,ch.y+FALL*dt);ch.moving=true}
+      else if(ch.y>sy+.02){ch.y=Math.max(sy,ch.y-UP*dt);ch.moving=true}
+      else{ch.y=sy;ch.swing=0;ch.hit=false}
+    }
+  }else{
+    const sy=floorY(Math.round(ch.x));
+    if(ch.y<sy-.01){ch.y=Math.min(sy,ch.y+FALL*dt);ch.moving=true}
+  }
+  if(ch.moving)ch.walk+=dt*14;
+}
+
+/* ---------- drawing ---------- */
+function resize(){
+  const st=$('stage'),w=st.clientWidth,h=st.clientHeight;
+  cell=Math.max(20,Math.floor(Math.min(w/COLS,h/(ROWS+1.8))));
+  skyH=Math.round(cell*1.8);u=cell*.05;
+  cv.width=COLS*cell;cv.height=skyH+ROWS*cell;cv.style.width=cv.width+'px';cv.style.height=cv.height+'px';
+  ctx.imageSmoothingEnabled=false;
+}
+function frame(t){
+  const dt=Math.min(.05,(t-(frame.l||t))/1000);frame.l=t;
+  update(dt);
+  const sg=ctx.createLinearGradient(0,0,0,skyH);sg.addColorStop(0,'#6bb6ff');sg.addColorStop(1,'#cfeaff');
+  ctx.fillStyle=sg;ctx.fillRect(0,0,cv.width,skyH);
+  ctx.fillStyle='#ffe45e';ctx.fillRect(cv.width-cell*1.2,cell*.25,cell*.6,cell*.6);
+  ctx.fillStyle='rgba(255,255,255,.9)';
+  for(let i=0;i<2;i++){const x=((t/60*(.6+i*.4)+i*220)%(cv.width+160))-120,y=cell*(.3+i*.55);ctx.fillRect(x,y,cell*1.1,cell*.22);ctx.fillRect(x+cell*.25,y-cell*.12,cell*.6,cell*.14)}
+  ctx.fillStyle='#2a2433';ctx.fillRect(0,skyH,cv.width,cv.height-skyH);
+  const pulse=(Math.sin(t/160)+1)/2;
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    const k=grid[r][c];if(!k)continue;
+    ctx.drawImage(spr[k],c*cell,skyH+r*cell,cell,cell);
+    if(wrong>=3&&k===quest&&!locked){ctx.lineWidth=Math.max(3,cell/10);ctx.strokeStyle=`rgba(255,255,255,${.4+pulse*.6})`;ctx.strokeRect(c*cell+3,skyH+r*cell+3,cell-6,cell-6)}
+  }
+  const arm=ch.swing>=0?-1.3-1.1*Math.cos(2*Math.PI*ch.swing/SW):null;
+  drawChar(ctx,(ch.x+.5)*cell,skyH+ch.y*cell,u,{dir:ch.dir,walk:ch.moving?ch.walk:0,arm:arm});
+  parts=parts.filter(p=>(p.l-=.02)>0);
+  for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,p.s,p.s)}
+  requestAnimationFrame(frame);
+}
+cv.addEventListener('pointerdown',e=>{
+  e.preventDefault();if(!ac)return;
+  const b=cv.getBoundingClientRect(),c=Math.min(COLS-1,Math.max(0,Math.floor((e.clientX-b.left)/cell)));
+  if(topRow(c)<0)return;
+  if(tgt&&tgt.c===c)tgt.n=Math.min(5,tgt.n+1);
+  else{tgt={c,n:1};ch.swing=-1}
+});
+$('say').onclick=()=>{if(quest)say('Find the '+T[quest][0])};
+$('qicon').onclick=$('say').onclick;
+window.addEventListener('resize',resize);
+
+$('play').onclick=()=>{
+  try{ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  $('start').style.display='none';
+  newWorld();resize();renderInv();setStars();newQuest(true);requestAnimationFrame(frame);
+};
+newWorld();resize();
+</script>
+</body>
+</html>
