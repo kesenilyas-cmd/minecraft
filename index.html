@@ -54,7 +54,7 @@ canvas{display:block}
   <div id="inv"></div>
 </div>
 <div id="start">
-  <canvas id="hero" width="120" height="150"></canvas>
+  <canvas id="hero" width="160" height="200"></canvas>
   <h1>⛏️ MINE &amp;<br>LEARN</h1>
   <p>Tap a column. The miner digs!<br>Learn English words.<br><small>Bir sütuna dokun, madenci kazsın! İngilizce öğren!</small></p>
   <button class="btn big" id="play">▶ PLAY<small>OYNA</small></button>
@@ -99,27 +99,29 @@ for(const k in T)spr[k]=make(k);
 const icon={};for(const k in T)icon[k]=spr[k].toDataURL();
 
 /* ---------- the miner (blocky pixel hero, drawn in code) ---------- */
-/* feet at (cx,fy); u = size of one "pixel"; hero is 32u tall */
+/* feet at (cx,fy); u = size of one "pixel"; hero is 34u tall */
 function drawChar(g,cx,fy,u,o={}){
   const dir=o.dir||1,s=Math.sin(o.walk||0)*.7;
   g.save();g.translate(cx,fy);g.scale(dir*u,u);
   const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
   const limb=(x,y,a,f)=>{g.save();g.translate(x,y);g.rotate(a);f();g.restore()};
-  limb(-6,-24,-s*.8,()=>{R(-2,0,4,4,'#00a9a9');R(-2,4,4,8,'#c58c5e')});               /* back arm */
-  limb(-2,-12,s,()=>{R(-2,0,4,10,'#3a3f9e');R(-2,10,4,2,'#6b6b6b')});                /* legs */
-  limb(2,-12,-s,()=>{R(-2,0,4,10,'#2e3280');R(-2,10,4,2,'#5a5a5a')});
-  R(-4,-24,8,12,'#00a9a9');R(-4,-24,8,1,'#008a8a');R(-4,-13,8,1,'#008a8a');          /* body */
-  R(-4,-32,8,8,'#c58c5e');R(-4,-32,8,2,'#4a2f1a');R(-4,-30,1,2,'#4a2f1a');R(3,-30,1,2,'#4a2f1a'); /* head + hair */
-  R(-3,-28,1,1,'#fff');R(-2,-28,1,1,'#3b3bd6');R(1,-28,1,1,'#3b3bd6');R(2,-28,1,1,'#fff');       /* eyes */
-  R(-1,-26,2,1,'#a86f45');R(-2,-25,4,1,'#6b4128');                                   /* nose + mouth */
+  limb(-6,-24,-s*.8,()=>{R(-2,0,4,4,'#e08a1e');R(-2,4,4,8,'#c58c5e')});               /* back arm */
+  limb(-2,-12,s,()=>{R(-2,0,4,10,'#4a5568');R(-2,10,4,2,'#5b3a1e')});                /* legs */
+  limb(2,-12,-s,()=>{R(-2,0,4,10,'#3c4656');R(-2,10,4,2,'#4a2f18')});
+  R(-4,-24,8,12,'#e08a1e');R(-4,-24,8,1,'#b96d12');R(-4,-13,8,1,'#b96d12');          /* body */
+  if(HEAD.complete&&HEAD.naturalWidth){g.imageSmoothingEnabled=false;g.drawImage(HEAD,-5,-34,10,10);g.strokeStyle='#000';g.lineWidth=.6;g.strokeRect(-5,-34,10,10)}
+  else{R(-5,-34,10,10,'#d9a27a');R(-5,-34,10,3,'#777')}                              /* head (photo pixel head) */
   const arm=o.arm!=null?o.arm:-.35+s*.5;
   limb(6,-24,arm,()=>{                                                              /* front arm + pickaxe */
-    R(-2,0,4,4,'#00a9a9');R(-2,4,4,8,'#c58c5e');
+    R(-2,0,4,4,'#e08a1e');R(-2,4,4,8,'#c58c5e');
     R(-.5,10,1,11,'#7a5a2e');R(-5,18,10,2.5,'#d0d0d0');R(-5,18,2,3,'#8f8f8f');R(3,18,2,3,'#8f8f8f');
   });
   g.restore();
 }
-(function(){const h=document.getElementById('hero');drawChar(h.getContext('2d'),60,142,3.8,{arm:-.35})})();
+const HEAD=new Image();
+function drawHero(){const h=document.getElementById('hero'),g=h.getContext('2d');g.clearRect(0,0,h.width,h.height);drawChar(g,80,192,5,{arm:-.35})}
+HEAD.onload=drawHero;HEAD.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAIAAABvFaqvAAAGMUlEQVR4nAXB229bdx0A8O/vd37n6vtxfBzHjpM4abI2acoWSrotbdOVtbCKSylsGtIo4oE/AB73gOBhCPGAxCaQUAHBYCpF6hiDjk2FrmqV9JK1SdNkTmI7sR3H97t97hc+H5RJLlmq2u/LVj476zIIT4Ah0FdBMQCzQGjAAIDANKDegG6v3e30TF0hTLZv1EenNJqkd1InFp4nCGOX35spVblcmsxKds/Ghg26AQ4DjgP9po0NzDDg0KDpwDE+S/DapKapA3L9aXJj+vXvhaWI7ugEIURz7nK+fJjSQNFx1wQ3D9NxEDjo2eAwuNoGwwTKAm8cmjVI7SF30OrVQpxfKlXSGxvRAG85mCCEHcCtep3nBTDY7ZLcp2wntRkd8IX9ftB16OoQDIPah27RqHf/uJ7fqDYbqjwd9J0dku6nn2oRNwiDBGPsYAj63BK2tnKNdx5u+Fm23WjGePry88fDPg/ERyAYAEWD5OqtB+tqryPR2GVAsdlKh2IRadTt1nVMEYSQCUiwdJvgfYf68fwspfeSB6jebKfTm9xQyBfkQK5AtpLP7u3lMo6jj/KesWgIc8zncqeryC3oCjwiCCETId5F9Q0qjHReae7v1zqlUqnUSmNje8dzodUILS7WDop/vX2nrVnR8CARpYep3VHJPyTGygxLBb2O4mDApLK6xqmGqRhusP65svp+Ry5+6eXJ73zbhfCBaqQ1As/MmB6/SvNxSawdmX48MbM3Pv4gVwhwdMQB2zaRjQhgUsgX8Wby1MnnrI4mSZJw6MiV965969zpF0/M+yVfjPfAfmHQJVw8Pd9StO0na4XSrUvnTgVnjo6I3pQNvDdAOQahEHXu8uVPNlflTt0ViH3jxPHtza3IkYSV3ho7/sWgz40qDWjq0NHoWnd8ePjSmGrFB61K6czCXFuWZQxiKG6RFvnbtetzCyfD0eFaveoKAYxMjquQEGUiBSEahrVVaCqgAOgWY9gxnze2sAC6CgwHoofa2NAJctMsEAp/dOOj1y5991/LK94BETQdLIuaP0EWX4KRccjnK6UqeEQYkoCim6r9aGXFTD4BigaGg2bbkE2WYigKCIWJ0lOGRJ/mE0zD0UsNxuYBCNSbqY//Y9BsIhwFSQRVAdE/4Pdxgvvtj/899Wj9lVOLwPOVcpMZmZBCobaq4I6stNrdaq1T7fQapQYUS7D+ZOVPf17e2eE9PGEcYDmgMHh8NIJkNn16+li9b9x59KBcOEgX9lVdDUfH3f4ANiwH0VSyUFFYV1eTm5X6Z/cf3snlL7z4ggL0zz74IPN0CW7dyN3777sba3sYi/HYC1+7sNvpP85li/0uIsQDbl4QiIMIx/L1nplty9OO9TCzs1ssvfqbt8WpSbFZT/D8Tz65QeSOfyj6hfNfefXsIrCWoqFZBlfuLXm8nukzpzAAz3sIYl0MRorufJrKf3ku0arW5r/59ejCs+Xt1Z2V9YWX5xBt37356fhwZOZw9H+rS6lkav74/InzZ9P5bBaod35/FYdvBjmG0J4A73Z7iTeLqCbnOjqR4A/F71+9+t5bv/7w88JLs6GRyRGR1gp7qSu/3NhbL88HByodzYwEQ5FQAbl/+9Oft1R7cjJBaFawaCESHVQB3yz3XqMtRMEwcG+eP39porm0vQPrStQX5hmBIPX1V+ZmEpKAKHt3XzbM23sZlrDxEKfIClHkLgc2yK3YUOzDja3JCeG5Ym3I7YdjcZNzxxNDEu+xaIrl2c+yGXEwaHdb3GAQjkwt76Sv373vYpm+ZgPSSL2QcUy1kcJeTtjeyo5dXDz5gx+CKMLNf1i42J497Ige2K9wUogIyMwVKMeGmcN2JPqX5c1cri75Ahat6aaB5WJWLx80qr1MZtcF8IdrN24/XgN/Qu7isG0fajfDbTUYCvg0Z7RY5cpFk/WAFHyQTF+/u0zZZrVe7imqoVnYsDHlHWY4H2LcrN/jAPnRm78AdV949pg5/oy6W9S3U72tnF7I+TniGz9Ejk5BULry7t8BwO3x1C2l3m5quoGCgShCyLFNyzZpBALL8AR//42Lb3z1jKvbh1LNUjXdMAAALMtysWhs9N7O7lu/+l2x3FJNvanLDgBC+P9Xsxlf0JfW2QAAAABJRU5ErkJggg==';
+drawHero();
 
 /* ---------- sound & speech ---------- */
 let ac=null,voice=null;
