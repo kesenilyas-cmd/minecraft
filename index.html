@@ -34,6 +34,21 @@ canvas{display:block}
 .it{flex:none;position:relative;width:46px;height:46px;border:3px solid #000;background:#000}
 .it img{width:100%;height:100%;image-rendering:pixelated;display:block}
 .it b{position:absolute;right:-6px;bottom:-8px;min-width:20px;text-align:center;background:#000;color:#fff;font-size:13px;padding:0 3px;border-radius:3px}
+canvas{display:block}
+.ov{position:fixed;inset:0;z-index:4;display:none;align-items:center;justify-content:center;background:rgba(10,8,20,.82);padding:14px}
+.card{width:100%;max-width:420px;max-height:92%;overflow:auto;background:#3b2a1a;border:4px solid #000;box-shadow:inset 0 0 0 4px #6b4a2a;color:#fff;text-align:center;padding:16px}
+.ct{font-size:24px;font-weight:900;color:#ffe45e;text-shadow:2px 2px #000}.ct small{display:block;font-size:13px;color:#f3d9a8;text-shadow:none}
+.cq{font-size:24px;font-weight:900;margin:12px 0 8px}.cc{font-size:34px;letter-spacing:2px;margin-top:8px}
+.opts{display:flex;gap:10px;justify-content:center;margin:14px 0}
+.opt{flex:1;font-size:54px;line-height:1;padding:14px 0;background:#d9c9a3;border:4px solid #000;border-radius:6px;box-shadow:inset 0 -6px #a89870;font-family:inherit;font-weight:900;color:#222}
+.opt.bad{animation:shake .4s;background:#e88}.opt.hint{outline:5px solid #ffe45e}.opt.good{background:#8f8}
+#cm{min-height:24px;font-size:17px;color:#bfe9ff;margin-bottom:8px}
+.skip{background:none;border:0;color:#f3d9a8;font-size:14px;text-decoration:underline;font-family:inherit}
+.alb{flex:none;width:46px;height:46px;border:3px solid #000;background:#6bbf3a;display:flex;align-items:center;justify-content:center;font-size:22px;position:relative;border-radius:4px}
+.alb b{position:absolute;right:-6px;bottom:-8px;background:#000;color:#fff;font-size:12px;padding:0 3px;border-radius:3px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.wc{background:#2a1c10;border:3px solid #000;padding:6px 2px;font-size:11px;line-height:1.2;min-height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.wc span{font-size:30px}.wc img{width:30px;height:30px;image-rendering:pixelated}.wc b{display:block;font-size:12px}.wc.no{opacity:.4;font-size:26px}
 #start{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;color:#fff;padding:20px;background:linear-gradient(#8ec9ff 0 44%,#5f9f35 44% 50%,#866043 50% 64%,#7d7d7d 64%)}
 #start h1{margin:0;font-size:44px;line-height:1;text-shadow:4px 4px #000;color:#ffe45e}
 #start p{margin:0;font-size:20px;font-weight:700;text-shadow:2px 2px #000}
@@ -53,6 +68,7 @@ canvas{display:block}
   <div id="stage"><canvas id="c"></canvas><div id="pop"></div></div>
   <div id="inv"></div>
 </div>
+<div id="chest" class="ov"></div><div id="album" class="ov"></div>
 <div id="start">
   <canvas id="hero" width="160" height="200"></canvas>
   <h1>⛏️ MINE &amp;<br>LEARN</h1>
@@ -62,13 +78,13 @@ canvas{display:block}
 
 <script>
 const COLS=7,ROWS=8,SW=.4; /* SW = length of one pickaxe swing (seconds) */
-const T={grass:['Grass','Çimen'],dirt:['Dirt','Toprak'],stone:['Stone','Taş'],sand:['Sand','Kum'],wood:['Wood','Odun'],water:['Water','Su'],coal:['Coal','Kömür'],iron:['Iron','Demir'],gold:['Gold','Altın'],diamond:['Diamond','Elmas'],tnt:['TNT','Dinamit']};
-const COL={grass:'#5f9f35',dirt:'#866043',stone:'#7d7d7d',sand:'#dbcf8e',wood:'#8c6e42',water:'#3264dc',coal:'#222',iron:'#d8af93',gold:'#fadc3c',diamond:'#50ebe6',tnt:'#c82828'};
+const T={grass:['Grass','Çimen'],dirt:['Dirt','Toprak'],stone:['Stone','Taş'],sand:['Sand','Kum'],wood:['Wood','Odun'],water:['Water','Su'],coal:['Coal','Kömür'],iron:['Iron','Demir'],gold:['Gold','Altın'],diamond:['Diamond','Elmas'],tnt:['TNT','Dinamit'],gravel:['Gravel','Çakıl'],snow:['Snow','Kar'],lava:['Lava','Lav'],emerald:['Emerald','Zümrüt'],redstone:['Redstone','Kızıltaş'],brick:['Brick','Tuğla'],pumpkin:['Pumpkin','Balkabağı'],obsidian:['Obsidian','Obsidyen'],glass:['Glass','Cam']};
+const COL={grass:'#5f9f35',dirt:'#866043',stone:'#7d7d7d',sand:'#dbcf8e',wood:'#8c6e42',water:'#3264dc',coal:'#222',iron:'#d8af93',gold:'#fadc3c',diamond:'#50ebe6',tnt:'#c82828',gravel:'#8c8682',snow:'#eef4fa',lava:'#e15f0f',emerald:'#2ee066',redstone:'#e02020',brick:'#a54632',pumpkin:'#e18214',obsidian:'#1e122d',glass:'#bee6ff'};
 const BANDS=[
- {grass:78,wood:10,sand:12},
- {dirt:62,sand:10,water:6,stone:16,coal:6},
- {stone:64,dirt:8,coal:12,iron:8,water:4,sand:4},
- {stone:55,coal:10,iron:12,gold:9,diamond:6,tnt:5,water:3}
+ {grass:70,wood:8,sand:10,snow:6,pumpkin:6},
+ {dirt:50,sand:8,water:5,stone:14,coal:6,gravel:8,brick:5,glass:4},
+ {stone:52,dirt:6,coal:10,iron:8,water:3,gravel:6,redstone:6,glass:3,brick:3,pumpkin:3},
+ {stone:42,coal:8,iron:10,gold:8,diamond:6,tnt:5,water:2,lava:5,emerald:5,redstone:6,obsidian:5,gravel:3}
 ];
 
 /* ---------- block pictures (drawn in code, no image files) ---------- */
@@ -90,6 +106,13 @@ function make(k){
     px(g,2,7,'#222',3,1);px(g,3,8,'#222',1,2);
     px(g,6,7,'#222',1,3);px(g,8,7,'#222',1,3);px(g,7,8,'#222');
     px(g,10,7,'#222',3,1);px(g,11,8,'#222',1,2)}
+  else if(k==='gravel'){noisy(g,[140,134,130],26,r);for(let i=0;i<14;i++)px(g,r()*14|0,r()*14|0,'rgba(60,55,50,.6)',2,2)}
+  else if(k==='snow'){noisy(g,[238,244,250],8,r);for(let i=0;i<6;i++)px(g,r()*14|0,r()*14|0,'rgba(150,190,230,.5)',2,1)}
+  else if(k==='lava'){noisy(g,[225,95,15],30,r);for(let i=0;i<7;i++)px(g,r()*13|0,r()*13|0,'#ffd23a',3,2)}
+  else if(k==='brick'){noisy(g,[165,70,50],14,r);for(let y=0;y<16;y+=5){px(g,0,y,'#cfc5b5',16,1);for(let x=(y/5%2)*4;x<16;x+=8)px(g,x,y,'#cfc5b5',1,5)}}
+  else if(k==='pumpkin'){noisy(g,[225,130,20],14,r);for(let x=3;x<16;x+=4)px(g,x,0,'rgba(120,60,0,.45)',1,16);px(g,6,0,'#4a7a1c',4,2)}
+  else if(k==='obsidian'){noisy(g,[30,18,45],10,r);for(let i=0;i<8;i++)px(g,r()*14|0,r()*14|0,'#6a44a0',2,1)}
+  else if(k==='glass'){g.fillStyle='rgba(190,230,255,.45)';g.fillRect(0,0,16,16);px(g,2,2,'rgba(255,255,255,.9)',3,1);px(g,2,3,'rgba(255,255,255,.9)',1,3);px(g,11,11,'rgba(255,255,255,.7)',3,1);px(g,12,10,'rgba(255,255,255,.7)',1,3)}
   else{noisy(g,stoneB,28,r);const o=COL[k],n=k==='diamond'?7:6;
     for(let i=0;i<n;i++){const x=1+r()*12|0,y=1+r()*12|0;px(g,x,y,o,2,2);if(r()>.5)px(g,x+2,y+1,o)}}
   g.strokeStyle='rgba(0,0,0,.28)';g.lineWidth=1;g.strokeRect(.5,.5,15,15);
@@ -137,6 +160,76 @@ const sMine=()=>tone(170+Math.random()*80,.09,'square',.12,90);
 const sWin=()=>[523,659,784,1046].forEach((f,i)=>tone(f,.18,'square',.1,0,i*.1));
 const sBoom=()=>tone(140,.7,'sawtooth',.3,30);
 
+/* ---------- extra vocabulary: treasure chest quiz + word album ---------- */
+const NUM=['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
+const CATS={
+ animals:['Where is the {w}?','cat|Kedi|🐱;dog|Köpek|🐶;cow|İnek|🐮;pig|Domuz|🐷;horse|At|🐴;sheep|Koyun|🐑;chicken|Tavuk|🐔;duck|Ördek|🦆;fish|Balık|🐟;bird|Kuş|🐦;rabbit|Tavşan|🐰;bear|Ayı|🐻;lion|Aslan|🦁;monkey|Maymun|🐵;elephant|Fil|🐘;frog|Kurbağa|🐸;snake|Yılan|🐍;bee|Arı|🐝;turtle|Kaplumbağa|🐢;spider|Örümcek|🕷️'],
+ food:['Where is the {w}?','apple|Elma|🍎;banana|Muz|🍌;orange|Portakal|🍊;grapes|Üzüm|🍇;strawberry|Çilek|🍓;watermelon|Karpuz|🍉;lemon|Limon|🍋;carrot|Havuç|🥕;bread|Ekmek|🍞;cheese|Peynir|🧀;egg|Yumurta|🥚;milk|Süt|🥛;cake|Pasta|🍰;pizza|Pizza|🍕;ice cream|Dondurma|🍦'],
+ colors:['Which one is {w}?','red|Kırmızı|🟥;blue|Mavi|🟦;green|Yeşil|🟩;yellow|Sarı|🟨;orange|Turuncu|🟧;purple|Mor|🟪;brown|Kahverengi|🟫;black|Siyah|⬛;white|Beyaz|⬜'],
+ numbers:['Which number is {w}?','one|Bir|1;two|İki|2;three|Üç|3;four|Dört|4;five|Beş|5;six|Altı|6;seven|Yedi|7;eight|Sekiz|8;nine|Dokuz|9;ten|On|10'],
+ body:['Where is the {w}?','eye|Göz|👁️;ear|Kulak|👂;nose|Burun|👃;mouth|Ağız|👄;hand|El|✋;foot|Ayak|🦶;leg|Bacak|🦵;arm|Kol|💪;tooth|Diş|🦷'],
+ family:['Where is the {w}?','mother|Anne|👩;father|Baba|👨;baby|Bebek|👶;boy|Erkek çocuk|👦;girl|Kız çocuk|👧;grandma|Nine|👵;grandpa|Dede|👴'],
+ clothes:['Where is the {w}?','shirt|Tişört|👕;shoe|Ayakkabı|👟;socks|Çorap|🧦;dress|Elbise|👗;glasses|Gözlük|👓;coat|Mont|🧥'],
+ things:['Where is the {w}?','house|Ev|🏠;car|Araba|🚗;bus|Otobüs|🚌;train|Tren|🚆;plane|Uçak|✈️;ship|Gemi|🚢;bike|Bisiklet|🚲;tree|Ağaç|🌳;flower|Çiçek|🌸;sun|Güneş|☀️;moon|Ay|🌙;star|Yıldız|⭐;cloud|Bulut|☁️;fire|Ateş|🔥;book|Kitap|📖;ball|Top|⚽;key|Anahtar|🔑;clock|Saat|⏰;bed|Yatak|🛏️;phone|Telefon|📱;door|Kapı|🚪;heart|Kalp|❤️']
+};
+const WORDS=[];
+for(const c in CATS)CATS[c][1].split(';').forEach(x=>{const [en,tr,em]=x.split('|');WORDS.push({en,tr,em,c})});
+let wins=0,learned=new Set();
+try{learned=new Set(JSON.parse(localStorage.getItem('ml_words')||'[]'))}catch(e){}
+const wkey=w=>'w:'+w.c+':'+w.en;
+function learn(k){if(learned.has(k))return;learned.add(k);try{localStorage.setItem('ml_words',JSON.stringify([...learned]))}catch(e){}renderInv()}
+const pl=w=>w+(/(s|x|ch)$/.test(w)?'es':'s');
+const shuf=a=>a.sort(()=>Math.random()-.5);
+
+function openChest(done){
+  const ov=$('chest');let w,opts,prompt,head='',ok,count=0;
+  if(Math.random()<.2){
+    const b=WORDS.filter(x=>(x.c==='animals'||x.c==='food')&&!/fish|sheep|cream|grapes|bread|cheese|milk|cake/.test(x.en));
+    w=b[Math.random()*b.length|0];count=1+Math.random()*6|0;
+    head=w.em.repeat(count);prompt='How many '+pl(w.en)+'?';
+    const ns=[count];while(ns.length<3){const n=1+Math.random()*6|0;if(!ns.includes(n))ns.push(n)}
+    opts=shuf(ns).map(n=>({en:NUM[n],tr:'',em:String(n),n}));
+    ok=opts.findIndex(o=>o.n===count);
+  }else{
+    w=WORDS[Math.random()*WORDS.length|0];
+    const same=shuf(WORDS.filter(x=>x.c===w.c&&x.en!==w.en)).slice(0,2);
+    opts=shuf([w,...same]);ok=opts.indexOf(w);
+    prompt=CATS[w.c][0].replace('{w}',w.en);
+  }
+  ov.innerHTML=`<div class="card"><div class="ct">🎁 TREASURE CHEST<small>Hazine sandığı</small></div>${head?`<div class="cc">${head}</div>`:''}<div class="cq">${prompt}</div><button class="btn" id="cs">🔊</button><div class="opts">${opts.map((o,i)=>`<button class="opt" data-i="${i}">${o.em}</button>`).join('')}</div><div id="cm"></div><button class="skip" id="sk">Skip / Geç</button></div>`;
+  ov.style.display='flex';
+  let tries=0,over=false;
+  const bt=[...ov.querySelectorAll('.opt')],close=()=>{ov.style.display='none';done()};
+  $('cs').onclick=()=>say(prompt);
+  $('sk').onclick=()=>{if(!over){over=true;close()}};
+  bt.forEach(b=>b.onclick=()=>{
+    if(over)return;const i=+b.dataset.i,o=opts[i];
+    if(i===ok){
+      over=true;b.classList.add('good');learn(count?'w:numbers:'+NUM[count]:wkey(w));
+      stars++;setStars();sWin();
+      $('cm').innerHTML=count?`<b>${count} = ${NUM[count]}</b> 🎉`:`<b>${w.en.toUpperCase()}</b> = ${w.tr} 🎉`;
+      say(count?`${NUM[count]}! ${NUM[count]} ${pl(w.en)}! Great job!`:`Yes! ${w.en}! Great job!`);
+      setTimeout(close,2400);
+    }else{
+      b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad');tries++;
+      $('cm').textContent=count?'':`${o.en} = ${o.tr}`;
+      say(count?'Try again!':`No. That is ${o.en}. Try again!`);
+      if(tries>=2)bt[ok].classList.add('hint');
+    }
+  });
+  setTimeout(()=>say(prompt),350);
+}
+function openAlbum(){
+  const ov=$('album'),items=[];
+  Object.keys(T).forEach(k=>items.push({key:'b:'+k,en:T[k][0],tr:T[k][1],img:icon[k]}));
+  WORDS.forEach(w=>items.push({key:wkey(w),en:w.en,tr:w.tr,em:w.em}));
+  const got=items.filter(i=>learned.has(i.key)).length;
+  ov.innerHTML=`<div class="card"><div class="ct">📖 MY WORDS<small>Kelimelerim: ${got} / ${items.length}</small></div><div class="grid">${items.map((i,n)=>learned.has(i.key)?`<div class="wc" data-n="${n}">${i.img?`<img src="${i.img}" alt="">`:`<span>${i.em}</span>`}<b>${i.en}</b>${i.tr}</div>`:`<div class="wc no">?</div>`).join('')}</div><button class="btn" id="ac">✖ Close / Kapat</button></div>`;
+  ov.style.display='flex';
+  ov.querySelectorAll('.wc[data-n]').forEach(d=>d.onclick=()=>say(items[+d.dataset.n].en));
+  $('ac').onclick=()=>{ov.style.display='none'};
+}
+
 /* ---------- game state ---------- */
 let grid=[],quest=null,lastQuest=null,wrong=0,locked=false,stars=0,inv={};
 try{stars=+localStorage.getItem('ml_stars')||0}catch(e){}
@@ -167,10 +260,11 @@ function showPop(html,ms=900){const p=$('pop');p.innerHTML=html;p.classList.add(
 function showWord(k){showPop(`<div class="w">${T[k][0].toUpperCase()}</div><div class="t"><span>${T[k][1]}</span></div>`)}
 
 function renderInv(){
-  const ks=Object.keys(inv);
-  $('inv').innerHTML=ks.length?'':'Your bag is empty. Tap a column! / Çantan boş. Bir sütuna dokun!';
+  const box=$('inv'),ks=Object.keys(inv);box.innerHTML='';
+  const a=document.createElement('div');a.className='alb';a.innerHTML=`📖<b>${learned.size}</b>`;a.onclick=openAlbum;box.appendChild(a);
+  if(!ks.length){const t=document.createElement('span');t.textContent='Tap a column! / Bir sütuna dokun!';box.appendChild(t)}
   ks.forEach(k=>{const d=document.createElement('div');d.className='it';d.innerHTML=`<img src="${icon[k]}" alt="${T[k][0]}"><b>${inv[k]}</b>`;
-    d.onclick=()=>{showWord(k);say(T[k][0]);};$('inv').appendChild(d)});
+    d.onclick=()=>{showWord(k);say(T[k][0]);};box.appendChild(d)});
 }
 function setStars(){$('stars').textContent='⭐ '+stars;try{localStorage.setItem('ml_stars',stars)}catch(e){}}
 
@@ -183,20 +277,20 @@ function confetti(){
 }
 function take(r,c){
   const k=grid[r][c];if(!k)return null;
-  grid[r][c]=null;burst(r,c,k);inv[k]=(inv[k]||0)+1;return k;
+  grid[r][c]=null;burst(r,c,k);inv[k]=(inv[k]||0)+1;learn('b:'+k);return k;
 }
 function win(k){
   locked=true;stars++;setStars();sWin();confetti();
   showPop(`<div class="w">⭐ GREAT JOB!</div><div class="t"><span>Aferin!</span></div>`,1500);
   setTimeout(()=>say(stars%5===0?'Wow! You are a super miner!':T[k][0]+'! Great job!'),150);
-  setTimeout(()=>newQuest(false),2100);
+  wins++;setTimeout(()=>wins%2===0?openChest(()=>newQuest(false)):newQuest(false),2100);
 }
 function mine(r,c){
   const k=grid[r]&&grid[r][c];if(!k||!ac)return;
   if(k==='tnt'){explode(r,c);return}
   take(r,c);sMine();renderInv();
   if(k===quest&&!locked){win(k);return}
-  showWord(k);say(T[k][0]);
+  showWord(k);say(T[k][0]+'. '+(inv[k]<=10?NUM[inv[k]]:inv[k]));
   if(!locked)wrong++;
 }
 function explode(r,c){
