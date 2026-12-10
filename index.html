@@ -150,12 +150,13 @@ HEAD.onload=drawHero;HEAD.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABg
 drawHero();
 
 /* ---------- sound & speech ---------- */
-let ac=null,voice=null;
+let ac=null,voice=null,muted=false;
+const SIL=new Audio('data:audio/wav;base64,UklGRvQHAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YdAHAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==');SIL.loop=true;
 function pv(){const v=speechSynthesis.getVoices();voice=v.find(x=>/^en[-_]US/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}
 if('speechSynthesis' in window){pv();speechSynthesis.onvoiceschanged=pv}
-function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';if(voice)u.voice=voice;u.rate=.75;u.pitch=1.1;speechSynthesis.speak(u)}catch(e){}}
+function say(t){if(muted)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';if(voice)u.voice=voice;u.rate=.75;u.pitch=1.1;speechSynthesis.speak(u)}catch(e){}}
 function tone(f,d,type='square',v=.12,slide,delay=0){
-  if(!ac)return;const t0=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();
+  if(!ac||muted)return;const t0=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();
   o.type=type;o.frequency.setValueAtTime(f,t0);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t0+d);
   g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.001,t0+d);
   o.connect(g);g.connect(ac.destination);o.start(t0);o.stop(t0+d)}
@@ -269,7 +270,7 @@ function newQuest(first){
   $('qword').innerHTML=[...T[quest][0].toUpperCase()].map((ch,i)=>`<span style="color:${RB[i%RB.length]}">${ch}</span>`).join('');
   $('qtr').textContent=T[quest][1];
   $('qicon').src=icon[quest];
-  setTimeout(()=>say((first?'Hello! Let us dig! ':'')+'Find the '+T[quest][0]),350);
+  setTimeout(()=>say((first?'Let us dig! ':'')+'Find the '+T[quest][0]),first?1300:350);
 }
 
 function showPop(html,ms=900){const p=$('pop');p.innerHTML=html;p.classList.add('on');clearTimeout(showPop.t);showPop.t=setTimeout(()=>p.classList.remove('on'),ms)}
@@ -278,6 +279,8 @@ function showWord(k){showPop(`<div class="w" style="background:${rc()}">${T[k][0
 function renderInv(){
   const box=$('inv'),ks=Object.keys(inv);box.innerHTML='';
   const a=document.createElement('div');a.className='alb';a.innerHTML=`📖<b>${learned.size}</b>`;a.onclick=openAlbum;box.appendChild(a);
+  const m=document.createElement('div');m.className='alb';m.style.background='#00c2a8';m.textContent=muted?'🔇':'🔊';
+  m.onclick=()=>{muted=!muted;if(muted){try{speechSynthesis.cancel()}catch(e){}}else{tone(660,.12);say('Sound on!')}renderInv()};box.appendChild(m);
   if(!ks.length){const t=document.createElement('span');t.textContent='Tap a column! / Bir sütuna dokun!';box.appendChild(t)}
   ks.forEach(k=>{const d=document.createElement('div');d.className='it';d.innerHTML=`<img src="${icon[k]}" alt="${T[k][0]}"><b>${inv[k]}</b>`;
     d.onclick=()=>{showWord(k);say(T[k][0]);};box.appendChild(d)});
@@ -400,7 +403,10 @@ $('qicon').onclick=$('say').onclick;
 window.addEventListener('resize',resize);
 
 $('play').onclick=()=>{
+  try{navigator.audioSession&&(navigator.audioSession.type='playback')}catch(e){}
+  try{SIL.play()}catch(e){}
   try{ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  tone(660,.12,'square',.15);say('Hello!');
   $('start').style.display='none';
   newWorld();resize();flyers=[{},{},{},{}];flyers.forEach(f=>newFlyer(f,true));renderInv();setStars();newQuest(true);requestAnimationFrame(frame);
 };
